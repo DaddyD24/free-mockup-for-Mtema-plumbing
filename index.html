@@ -15,7 +15,7 @@
 /* Motion unless reduced-motion is set. "fine" adds smooth scroll, cursor and magnetic buttons on desktop only. Set early to avoid a flash. */
 (function(){var m=matchMedia,r=document.documentElement;if(!m('(prefers-reduced-motion: reduce)').matches){r.classList.add('motion');if(m('(hover: hover) and (pointer: fine)').matches&&m('(min-width: 900px)').matches)r.classList.add('fine');}})();
 </script>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -350,6 +350,6 @@
 <div class="cursor" aria-hidden="true"><span class="cursor-ring"><span class="cursor-label"></span></span><span class="cursor-dot"></span></div>
 <div class="grain" aria-hidden="true"></div>
 
-<script src="assets/main.js" defer></script>
+<script src="assets/main.js?v=2" defer></script>
 </body>
 </html>
