@@ -1,4 +1,4 @@
-/* Mtema Plumbing & Maintenance. Motion runs only on desktop fine pointers with no reduced-motion preference. */
+/* Mtema Plumbing & Maintenance. GSAP scroll motion runs everywhere unless reduced-motion is set. Lenis, cursor and magnetic buttons are desktop only (html.fine). Phones use native scroll and unpinned scrubs. */
 (function () {
   'use strict';
   var d = document, root = d.documentElement;
@@ -35,7 +35,9 @@
   }
   function fail() { root.classList.remove('motion'); }
 
-  Promise.all([load(CDN.gsap).then(function () { return load(CDN.st); }), load(CDN.lenis)])
+  var fine = root.classList.contains('fine');
+  var wide = matchMedia('(min-width: 900px)').matches;
+  Promise.all([load(CDN.gsap).then(function () { return load(CDN.st); }), fine ? load(CDN.lenis) : Promise.resolve()])
     .then(init).catch(fail);
 
   /* ---------- helpers ---------- */
@@ -76,25 +78,29 @@
   function init() {
     var gsap = window.gsap, ScrollTrigger = window.ScrollTrigger, Lenis = window.Lenis;
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
     var q = function (s, c) { return (c || d).querySelector(s); };
     var qa = function (s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); };
     var EASE = 'power4.out';
 
     /* ---------- Lenis + ScrollTrigger ---------- */
-    var lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1 });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
-    gsap.ticker.lagSmoothing(0);
-    qa('a[href^="#"]').forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        var id = a.getAttribute('href');
-        if (id.length < 2) return;
-        var t = q(id);
-        if (!t) return;
-        e.preventDefault();
-        lenis.scrollTo(id === '#top' ? 0 : t, { offset: id === '#top' ? 0 : -70, duration: 1.4 });
+    var lenis = null;
+    if (fine) {
+      lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1 });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+      gsap.ticker.lagSmoothing(0);
+      qa('a[href^="#"]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          var id = a.getAttribute('href');
+          if (id.length < 2) return;
+          var t = q(id);
+          if (!t) return;
+          e.preventDefault();
+          lenis.scrollTo(id === '#top' ? 0 : t, { offset: id === '#top' ? 0 : -70, duration: 1.4 });
+        });
       });
-    });
+    }
 
     /* ---------- hero: intro ---------- */
     var lines = qa('.ln-in');
@@ -118,7 +124,9 @@
     var rot = { a: 0 }, redEl = q('.m-red');
     var htl = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: '.hero', start: 'top top+=78', end: '+=110%', pin: true, scrub: true, anticipatePin: 1 }
+      scrollTrigger: wide
+        ? { trigger: '.hero', start: 'top top+=78', end: '+=110%', pin: true, scrub: true, anticipatePin: 1 }
+        : { trigger: '.hero', start: 'top top+=60', end: 'bottom top+=60', scrub: .6 }
     });
     htl
       .to(ring, { strokeDashoffset: 0 }, 0)
@@ -145,7 +153,7 @@
       measure();
       ScrollTrigger.addEventListener('refreshInit', measure);
       gsap.ticker.add(function () {
-        var v = lenis.velocity || 0;
+        var v = lenis ? (lenis.velocity || 0) : 0;
         tx -= .7 + Math.abs(v) * .45;
         if (-tx >= third) tx += third;
         gsap.set(track, { x: tx });
@@ -173,7 +181,9 @@
     gsap.set('.scene .van', { x: -360 });
     var ttl = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: '.thesis', start: 'top top+=78', end: '+=170%', pin: true, scrub: true, anticipatePin: 1 }
+      scrollTrigger: wide
+        ? { trigger: '.thesis', start: 'top top+=78', end: '+=170%', pin: true, scrub: true, anticipatePin: 1 }
+        : { trigger: '.thesis', start: 'top 75%', end: 'bottom 70%', scrub: .6 }
     });
     ttl
       .to(words, { opacity: 1, stagger: .5, duration: .5 }, 0)
@@ -220,6 +230,7 @@
     gsap.fromTo('.pin-pulse', { scale: .6, transformOrigin: 'center', opacity: 1 }, { scale: 1.6, opacity: 0, duration: 2, ease: 'power2.out', repeat: -1 });
 
     /* ---------- custom cursor ---------- */
+    if (fine) {
     var ring2 = q('.cursor-ring'), dot = q('.cursor-dot'), label = q('.cursor-label');
     var setDX = gsap.quickSetter(dot, 'x', 'px'), setDY = gsap.quickSetter(dot, 'y', 'px');
     var rx = gsap.quickTo(ring2, 'x', { duration: .35, ease: 'power3.out' });
@@ -251,6 +262,8 @@
       });
       b.addEventListener('pointerleave', function () { mx(0); my(0); });
     });
+
+    }
 
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { ScrollTrigger.refresh(); });
     addEventListener('load', function () { ScrollTrigger.refresh(); });

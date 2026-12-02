@@ -360,8 +360,8 @@ html:not(.motion) .ticker-track{width:auto;flex-wrap:wrap;justify-content:center
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .05 0 0 0 1.2 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-30px,18px)}40%{transform:translate(22px,-26px)}60%{transform:translate(-16px,-30px)}80%{transform:translate(28px,24px)}100%{transform:translate(0,0)}}
-.motion .cursor{display:block;position:fixed;left:0;top:0;z-index:95;pointer-events:none}
-.motion.cursor-on,.motion.cursor-on *{cursor:none!important}
+.fine .cursor{display:block;position:fixed;left:0;top:0;z-index:95;pointer-events:none}
+.fine.cursor-on,.fine.cursor-on *{cursor:none!important}
 .cursor-dot,.cursor-ring{position:fixed;left:0;top:0;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .2s}
 .cursor-dot{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--red);border:1.5px solid var(--ink)}
 .cursor-ring{width:40px;height:40px;margin:-20px 0 0 -20px;border:2.5px solid var(--ink);display:grid;place-items:center;
